@@ -26,3 +26,11 @@ npm run check:responsive   # needs a running build: npm start -p 3123
 - Live window: 24h Stories, 48h Feed, 24h other formats. Service review window 24h. Payment deadline 48h.
 - Funding is for the whole deal; milestones release separately. Only RELEASED deals count as repeat.
 - Full refund returns the fee; split keeps the fee on the provider share only.
+
+## Phase 2 upgrade rules (Milestones 7-11, from Aurel 2026-12-10)
+1. **Backward compatible.** Never drop or break Phase 1 deals or `ManualBankTransferProvider`. Several `PaymentProvider` adapters can be active at once, selected by feature flag or funding method: `bank_manual`, `emi_checkout`, `emi_bank_link`.
+2. **Idempotent webhooks.** Verify the signature on the raw request body. Store `provider_event_id` in `webhook_events` (UNIQUE). Apply state transitions inside one idempotent DB transaction.
+3. **Tokens encrypted at rest.** Instagram/TikTok OAuth access and refresh tokens use AES-256-GCM (`OAUTH_TOKEN_ENCRYPTION_KEY`) or Supabase Vault, server-side only. Tokens never reach client components.
+4. **Workspace isolation.** Agency workspace tables use RLS via `is_workspace_member(workspace_id, required_roles)`. Workspace A can never read or change Workspace B's deals, invoices or drafts.
+5. **Fee label.** Platform charges are always "Escrow & Platform Service Fee" (sq equivalent), never a card or payment-method surcharge.
+6. **Risk holds before payouts.** No payout runs while the deal has an unresolved `HIGH` risk flag or `payout_eligible_at > now()` (card-funding hold).
