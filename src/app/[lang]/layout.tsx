@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 
 import "../globals.css";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export function generateStaticParams() {
@@ -27,11 +28,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={lang} className={`${jakarta.variable} ${geistMono.variable} h-full overflow-x-clip antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader lang={lang} t={t} />
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 md:px-6 md:py-12">{children}</main>
-        <footer className="border-t py-6 text-center text-xs text-muted-foreground">© 2026 BesaEscrow</footer>
+        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pb-16 pt-8 md:px-6 md:pb-20 md:pt-12">{children}</main>
+        <SiteFooter lang={lang} t={t} />
       </body>
     </html>
   );

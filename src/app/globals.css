@@ -4,26 +4,30 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --radius: 0.9rem;
+  /* Premium marketplace palette: warm ivory ground, deep plum ink, Albanian crimson, gold for trust */
+  --background: oklch(0.985 0.005 40);
+  --foreground: oklch(0.21 0.045 300);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.21 0.045 300);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  /* Brand: deep Albanian red as primary */
-  --primary: oklch(0.5 0.19 27);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.21 0.045 300);
+  --primary: oklch(0.54 0.215 22);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.018 20);
+  --secondary-foreground: oklch(0.38 0.14 20);
+  --muted: oklch(0.965 0.008 40);
+  --muted-foreground: oklch(0.5 0.03 300);
+  --accent: oklch(0.965 0.016 20);
+  --accent-foreground: oklch(0.21 0.045 300);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.915 0.012 30);
+  --input: oklch(0.89 0.014 30);
+  --ring: oklch(0.54 0.215 22);
+  --gold: oklch(0.78 0.15 75);
+  --plum: oklch(0.24 0.08 310);
+  --plum-2: oklch(0.32 0.12 350);
+  --success: oklch(0.55 0.13 160);
 }
 
 .dark {
@@ -48,7 +52,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -68,6 +73,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-plum: var(--plum);
+  --color-plum-2: var(--plum-2);
+  --color-success: var(--success);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -80,5 +89,38 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+}
+
+@layer utilities {
+  /* Full-width band inside the centred main container */
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(1rem, calc(50vw - 36rem + 1rem));
+  }
+  @media (min-width: 48rem) {
+    .bleed { padding-inline: max(1.5rem, calc(50vw - 36rem + 1.5rem)); }
+  }
+  .hero-ground {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, oklch(0.54 0.215 22 / 0.55), transparent 60%),
+      radial-gradient(40rem 26rem at 0% 110%, oklch(0.78 0.15 75 / 0.18), transparent 60%),
+      linear-gradient(135deg, var(--plum) 0%, var(--plum-2) 100%);
+  }
+  .card-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -22px oklch(0.21 0.045 300 / 0.35);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift, .card-lift:hover { transition: none; transform: none; }
   }
 }

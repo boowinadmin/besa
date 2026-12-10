@@ -17,6 +17,13 @@ export const core: typeof en = {
     signOut: "Dil",
     menu: "Menu",
   },
+  footer: {
+    tagline: "Pagesa të sigurta mes bizneseve dhe krijuesve në Shqipëri, Kosovë dhe diasporë.",
+    explore: "Eksploro",
+    account: "Llogaria",
+    rights: "Të gjitha të drejtat të rezervuara.",
+    secured: "Pagesat me transfertë IPSA ose SEPA, të mbajtura derisa puna të dorëzohet.",
+  },
   common: {
     save: "Ruaj",
     saved: "U ruajt.",

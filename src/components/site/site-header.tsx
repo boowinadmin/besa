@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { signOutAction } from "@/server/actions/auth";
 import { getSessionUser } from "@/server/auth";
 import { LanguageSwitcher } from "./language-switcher";
+import { Logo } from "./logo";
 
 export async function SiteHeader({ lang, t }: { lang: Locale; t: Dictionary }) {
   const user = await getSessionUser().catch(() => null);
@@ -31,28 +32,26 @@ export async function SiteHeader({ lang, t }: { lang: Locale; t: Dictionary }) {
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
-        <Link href={`/${lang}`} className="shrink-0 text-lg font-semibold tracking-tight">
-          Besa<span className="text-primary">Escrow</span>
-        </Link>
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-card/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
+        <Logo lang={lang} />
         <nav className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
-            <Button key={l.href} variant="ghost" size="sm" asChild>
-              <Link href={l.href}>{l.label}</Link>
-            </Button>
+            <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-accent hover:text-foreground">
+              {l.label}
+            </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
           <LanguageSwitcher current={lang} label={t.nav.language} />
           <div className="hidden md:block">{auth}</div>
           <details className="relative md:hidden">
-            <summary className="flex size-9 cursor-pointer list-none items-center justify-center rounded-md border" aria-label={t.nav.menu}>
+            <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full border bg-card" aria-label={t.nav.menu}>
               <Menu className="size-4" />
             </summary>
-            <div className="absolute right-0 mt-2 flex w-56 flex-col gap-1 rounded-lg border bg-popover p-2 shadow-lg">
+            <div className="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-2xl border bg-popover p-2 shadow-xl">
               {links.map((l) => (
-                <Link key={l.href} href={l.href} className="rounded px-3 py-2 text-sm hover:bg-accent">{l.label}</Link>
+                <Link key={l.href} href={l.href} className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-accent">{l.label}</Link>
               ))}
               <div className="border-t pt-2">{auth}</div>
             </div>

@@ -15,6 +15,13 @@ export const core = {
     signOut: "Sign out",
     menu: "Menu",
   },
+  footer: {
+    tagline: "Safe payments between businesses and creators in Albania, Kosovo and the diaspora.",
+    explore: "Explore",
+    account: "Account",
+    rights: "All rights reserved.",
+    secured: "Payments by IPSA or SEPA bank transfer, held until the work is delivered.",
+  },
   common: {
     save: "Save",
     saved: "Saved.",

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ChatPanel } from "@/components/deals/chat-panel";
 import { FundingPanel } from "@/components/deals/funding-panel";
 import { MilestoneCard } from "@/components/deals/milestone-card";
-import { fmtDate } from "@/components/deals/money";
+import { fmtDate, Money } from "@/components/deals/money";
 import { StatusBadge } from "@/components/deals/status-badge";
 import { TermsCard } from "@/components/deals/terms-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,13 +31,19 @@ export default async function DealRoomPage({ params }: PageProps<"/[lang]/deals/
 
   return (
     <>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">{t.kinds[deal.kind]}</p>
-          <h1 className="break-words text-2xl font-bold md:text-3xl">{deal.title}</h1>
+      <section className="bleed hero-ground -mt-8 py-10 text-white md:-mt-12 md:py-12">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-gold">{t.kinds[deal.kind]}</p>
+            <h1 className="break-words text-3xl font-extrabold md:text-5xl">{deal.title}</h1>
+            <div className="mt-3"><StatusBadge status={deal.status} label={t.dealStatus[deal.status]} /></div>
+          </div>
+          <div className="md:text-right">
+            <p className="text-xs font-semibold text-white/70">{t.fees.buyerPays}</p>
+            <Money cents={deal.total_buyer_payable_cents} currency={deal.currency} lang={lang} className="text-3xl font-extrabold md:text-4xl" />
+          </div>
         </div>
-        <StatusBadge status={deal.status} label={t.dealStatus[deal.status]} />
-      </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -47,7 +53,7 @@ export default async function DealRoomPage({ params }: PageProps<"/[lang]/deals/
           <TermsCard room={room} role={role} userId={user.id} lang={lang} t={t} />
           {room.milestones.length ? (
             <section className="flex flex-col gap-4">
-              <h2 className="text-lg font-semibold">{t.vault.title}</h2>
+              <h2 className="text-xl font-extrabold">{t.vault.title}</h2>
               {room.milestones.map((m) => <MilestoneCard key={m.id} room={room} m={m} role={role} lang={lang} t={t} />)}
             </section>
           ) : null}

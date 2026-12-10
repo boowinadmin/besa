@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { PageHero } from "@/components/site/page-hero";
 import { ProviderCard } from "@/components/directory/provider-card";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
@@ -25,11 +26,8 @@ export default async function DirectoryPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold md:text-3xl">{d.title}</h1>
-        <p className="mt-1 text-muted-foreground">{d.subtitle}</p>
-      </div>
-      <form className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto_auto] lg:items-end">
+      <PageHero title={d.title} subtitle={d.subtitle} tall />
+      <form className="relative z-10 -mt-24 grid gap-3 rounded-2xl border bg-card p-5 shadow-xl sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto_auto] lg:items-end">
         <Field label={d.search}><Input name="q" defaultValue={f.q} placeholder={d.searchPlaceholder} /></Field>
         <Field label={d.category}>
           <Select name="category" defaultValue={f.category ?? ""}>
@@ -44,19 +42,19 @@ export default async function DirectoryPage({ params, searchParams }: PageProps<
           </Select>
         </Field>
         <Field label={d.maxPrice}><Input name="max" type="number" min={1} defaultValue={f.max} /></Field>
-        <label className="flex h-10 items-center gap-2 text-sm">
+        <label className="flex h-11 items-center gap-2 text-sm font-semibold">
           <input type="checkbox" name="verified" value="1" defaultChecked={f.verified === "1"} className="size-4 accent-[var(--primary)]" />
           {d.verifiedOnly}
         </label>
-        <Button type="submit" className="h-10">{d.apply}</Button>
+        <Button type="submit" className="h-11">{d.apply}</Button>
       </form>
-      <p className="text-sm text-muted-foreground">{providers.length} {d.results}</p>
+      <p className="text-sm font-semibold text-muted-foreground">{providers.length} {d.results}</p>
       {providers.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {providers.map((p) => <ProviderCard key={p.user_id} p={p} lang={lang} t={t} />)}
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">{d.empty}</p>
+        <p className="rounded-2xl border border-dashed bg-card p-10 text-center text-muted-foreground">{d.empty}</p>
       )}
     </>
   );
