@@ -13,6 +13,13 @@ function langOf(fd: FormData) {
   return isLocale(l) ? l : "sq";
 }
 
+
+/** Public base URL for email links. Falls back to Vercel's production domain when not set. */
+function siteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return vercel ? `https://${vercel}` : "";
+}
 export async function signInAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const p = parse(credentialsSchema, fd);
   if (!p.ok) return p.state;
@@ -32,7 +39,7 @@ export async function signUpAction(_: ActionState, fd: FormData): Promise<Action
     password: p.data.password,
     options: {
       data: { display_name: p.data.displayName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/callback?next=/${lang}/onboarding`,
+      emailRedirectTo: `${siteUrl()}/auth/callback?next=/${lang}/onboarding`,
     },
   });
   if (error) return fail(error.message.includes("registered") ? "email_taken" : "server");
@@ -46,7 +53,7 @@ export async function magicLinkAction(_: ActionState, fd: FormData): Promise<Act
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/callback?next=/${langOf(fd)}/dashboard` },
+    options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=/${langOf(fd)}/dashboard` },
   });
   return error ? fail("server") : done("check_email");
 }
