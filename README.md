@@ -1,45 +1,50 @@
 # BesaEscrow
 
-Trust-first escrow for Albania and the diaspora. Next.js (App Router) · TypeScript strict · Tailwind v4 · shadcn/ui · Supabase · Zod.
+Trust-first escrow marketplace for Albania and the diaspora: influencer campaigns, milestone projects and
+shareable Escrow Links. Next.js (App Router) · TypeScript strict · Tailwind v4 · shadcn/ui · Supabase · Zod.
+Read `CLAUDE.md` before changing code.
 
-## Scripts
+## Setup
 
-| Command | What it does |
+1. Create a Supabase project. Apply `supabase/migrations` in order (`supabase db push`), then `supabase/seed.sql`
+   for demo data (all demo users: password `BesaDemo2026!`, e.g. `admin@demo.besa`).
+2. Copy `.env.example` to `.env.local` and fill in Supabase keys, the escrow bank account, `APP_SECRET` and `CRON_SECRET`.
+3. `npm install && npm run dev`, then open `/sq` or `/en`.
+4. On Vercel, `vercel.json` calls `/api/cron/auto-release` every 5 minutes with `Authorization: Bearer $CRON_SECRET`.
+
+## Verification loop
+
+| Command | What it checks |
 | --- | --- |
-| `npm run dev` | Local dev server (`/` redirects to `/sq` or `/en`) |
-| `npm run typecheck` | Generates route types, then `tsc --noEmit` |
-| `npm run lint` | ESLint |
+| `npm test` | Fee engine, money math, state machines (with SQL parity), settlement, risk flags, reference codes, validation, sq/en parity |
+| `npm run typecheck` | Route type generation, then `tsc --noEmit` |
+| `npm run lint` | ESLint (Next + React hooks rules) |
+| `npm run test:db` | Applies every migration + seed to a throwaway Postgres and runs `supabase/tests` (integrity, RLS, money flows). Needs `psql`/`createdb` and `PG*` env vars |
 | `npm run build` | Production build |
-| `npm test` | Unit tests (state machine, fee engine, money, payments, dictionaries) |
-| `scripts/test-db.sh` | Applies every migration to a throwaway Postgres and runs `supabase/tests` |
-
-Copy `.env.example` to `.env.local` and fill in Supabase and bank details.
+| `npm run check:responsive` | Fails if any page scrolls sideways at 390 / 768 / 1440 px (`BASE_URL`, needs Playwright) |
 
 ## Layout
 
 ```
-src/domain/money       integer minor-unit math, EUR/ALL formatting
-src/domain/fees        fee schedule + pure fee engine
-src/domain/escrow      states, strict transition table, state machine, auto-release
-src/lib/payments       PaymentProvider interface, manual IPSA/SEPA provider, reference codes
-src/lib/supabase       browser / server (RLS) / admin (service role, server-only) clients
-src/lib/env            Zod-validated env (server secrets behind `server-only`)
-src/lib/validation     Zod input schemas shared by client and server
-src/i18n               sq/en dictionaries (typed, parity-tested)
-supabase/migrations    timestamped SQL: tables, RLS, triggers, append-only ledger
+src/lib/fees.ts            12% new / 4% repeat / Escrow Link 2.5% (min €5), payer buyer|provider|split
+src/lib/deal-state         deal + milestone state machines, live windows, auto-release timing
+src/lib/payments           PaymentProvider, ManualBankTransferProvider (IPSA/SEPA), ESC-YYYY-XXXXXC codes
+src/lib/settlement.ts      dispute split math
+src/lib/risk               contact redaction, collusion flag rules
+src/lib/validation         Zod schemas shared by forms and server actions
+src/server                 auth guards, queries, services, server actions (all writes)
+src/app/[lang]             pages: creators, deals/new, escrow-link/new, deal/[slug], deals/[id], dashboard, admin/*
+supabase/migrations        tables, RLS, append-only triggers, transition + money-flow functions
+supabase/tests             SQL tests run by scripts/test-db.sh
 ```
 
-## Money and ledger rules
+## Rules that the database enforces
 
-- All amounts are `bigint` minor units in SQL and safe integers in TS. Fee math uses BigInt basis points.
-- `escrows` enforces `buyer_total_minor = seller_payout_minor + platform_fee_minor`.
-- `ledger_entries` is append-only for every role (trigger + revoked grants). Each row splits
-  `pass_through_amount` from `platform_fee_amount`. Corrections are `REVERSAL` rows.
-- A ledger `out` entry can never exceed what the escrow holds, and its currency must match.
-
-## State machine
-
-`DRAFT → AWAITING_FUNDING → FUNDED → IN_PROGRESS → DRAFT_SUBMITTED → DRAFT_APPROVED → DELIVERED_LIVE_WINDOW → RELEASED`,
-with `DISPUTED` (admin resolves to `RELEASED`, `REFUNDED` or `SPLIT_SETTLED`) and `CANCELLED`.
-The table lives in `src/domain/escrow/transitions.ts` and is mirrored in SQL (`escrow_transitions`);
-a unit test fails if they drift. Status changes go through `public.transition_escrow`, service role only.
+- Every table has RLS. Clients never write money or status columns; server actions call `SECURITY DEFINER`
+  functions (`create_deal`, `confirm_funding`, `pay_milestone`, `release_milestone`, `resolve_dispute`, ...) as service role.
+- Status changes only through `transition_deal` / `transition_milestone`, which check the transition tables
+  (mirrored in `src/lib/deal-state/transitions.ts`, a unit test catches drift).
+- `ledger_entries`, `deal_events`, `deliverables`, `messages` and `audit_logs` are append-only.
+  Ledger rows split `pass_through_amount` from `platform_fee_amount` and must balance per deal.
+- Amounts are integer cents (`bigint`); milestone sums must equal the deal totals (deferred constraint triggers).
+- Before a deal is funded, phone numbers and emails are masked in chat and contacts are hidden.

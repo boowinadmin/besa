@@ -4,6 +4,9 @@ import { z } from "zod";
 
 const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  /** HMAC key for reference codes, IP hashes and IBAN hashes. 32+ random chars. */
+  APP_SECRET: z.string().min(32),
+  CRON_SECRET: z.string().min(16),
   BANK_BENEFICIARY_NAME: z.string().min(1),
   BANK_NAME: z.string().min(1),
   BANK_IBAN_ALL: z.string().regex(/^AL\d{2}[0-9A-Z]{24}$/, "Albanian IBAN expected"),

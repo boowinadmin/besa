@@ -1,15 +1,17 @@
-import type { Currency } from "@/domain/money/currency";
+import type { Currency } from "@/lib/money/currency";
 
 export type PaymentProviderId = "manual_bank";
-
 /** IPSA = Albanian domestic interbank (ALL); SEPA = euro transfers. */
 export type PaymentRail = "IPSA" | "SEPA";
 
-export interface FundingRequest {
-  escrowId: string;
+export interface EscrowIntentRequest {
+  dealId: string;
   currency: Currency;
-  /** Exact amount the buyer must send (deal price + buyer fee share). */
-  amountMinor: number;
+  /** Exact amount the buyer must send (total_buyer_payable_cents). */
+  amountCents: number;
+  createdAt: Date;
+  /** Bumped only after a reference-code collision. */
+  attempt?: number;
 }
 
 export interface BankDetails {
@@ -19,57 +21,52 @@ export interface BankDetails {
   swiftBic: string;
 }
 
-export interface FundingInstructions {
+export interface EscrowIntent {
   provider: PaymentProviderId;
   rail: PaymentRail;
   referenceCode: string;
   currency: Currency;
-  amountMinor: number;
+  amountCents: number;
   bank: BankDetails;
   expiresAt: Date;
 }
 
-/** An incoming transfer as seen on a bank statement (or later, a PSP webhook). */
+/** A transfer as read off the bank statement by an admin (later: a PSP webhook). */
 export interface IncomingTransfer {
   currency: Currency;
-  amountMinor: number;
+  amountCents: number;
   description: string;
   bankTransactionId: string;
-  receivedAt: Date;
 }
 
-export type FundingMatchResult =
-  | { status: "matched"; referenceCode: string }
+export type FundingCheck =
+  | { status: "matched" }
   | { status: "reference_not_found" }
   | { status: "reference_mismatch"; found: string }
-  | { status: "currency_mismatch"; expected: Currency; received: Currency }
-  | { status: "amount_mismatch"; expectedMinor: number; receivedMinor: number };
+  | { status: "currency_mismatch" }
+  | { status: "amount_mismatch"; expectedCents: number; receivedCents: number };
 
 export interface PayoutRequest {
-  escrowId: string;
+  payoutId: string;
   currency: Currency;
-  amountMinor: number;
-  recipientIban: string;
-  recipientName: string;
-  kind: "release" | "refund";
+  amountCents: number;
+  iban: string;
+  accountHolderName: string;
+  reference: string;
 }
 
-export interface PayoutInstruction {
-  provider: PaymentProviderId;
-  rail: PaymentRail;
-  /** Manual providers return `pending_manual`; an API PSP would return `submitted`. */
+export interface PayoutResult {
   status: "pending_manual" | "submitted";
-  referenceCode: string;
-  request: PayoutRequest;
+  rail: PaymentRail;
 }
 
 /**
- * Swap point for a licensed Albanian PSP/EMI later. Implementations must not
- * write to the database: callers persist results and ledger entries.
+ * Swap point for a licensed Albanian PSP/EMI. Implementations never write to
+ * the database; callers persist results through the money-flow RPCs.
  */
 export interface PaymentProvider {
   readonly id: PaymentProviderId;
-  createFundingInstructions(request: FundingRequest): FundingInstructions;
-  matchIncomingTransfer(expected: FundingInstructions, transfer: IncomingTransfer): FundingMatchResult;
-  createPayout(request: PayoutRequest): PayoutInstruction;
+  createEscrowIntent(request: EscrowIntentRequest): EscrowIntent;
+  confirmFunding(expected: Pick<EscrowIntent, "referenceCode" | "currency" | "amountCents">, transfer: IncomingTransfer): FundingCheck;
+  triggerPayout(request: PayoutRequest): PayoutResult;
 }

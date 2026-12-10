@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { CURRENCIES } from "@/domain/money/currency";
-import { MoneyError, parseDecimalToMinor } from "@/domain/money/minor-units";
+import { CURRENCIES } from "@/lib/money/currency";
+import { MoneyError, parseDecimalToMinor } from "@/lib/money/minor-units";
 
 export const currencySchema = z.enum(CURRENCIES);
 
