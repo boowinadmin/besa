@@ -10,7 +10,8 @@ create extension if not exists pgcrypto;
 create table auth.users (
   id uuid primary key, instance_id uuid, aud text, role text, email text, encrypted_password text,
   email_confirmed_at timestamptz, raw_app_meta_data jsonb not null default '{}', raw_user_meta_data jsonb not null default '{}',
-  created_at timestamptz, updated_at timestamptz);
+  created_at timestamptz, updated_at timestamptz,
+  confirmation_token text, recovery_token text, email_change_token_new text, email_change text);
 create table auth.identities (
   id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id), provider_id text,
   identity_data jsonb, provider text, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);

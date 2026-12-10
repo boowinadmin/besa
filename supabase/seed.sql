@@ -21,10 +21,12 @@ insert into seed_users values
   ('30000000-0000-4000-8000-000000000001', 'ops@demo.besa', 'BesaEscrow Ops', null);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change)
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email,
   crypt('BesaDemo2026!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}',
-  jsonb_build_object('display_name', name), now() - interval '120 days', now()
+  jsonb_build_object('display_name', name), now() - interval '120 days', now(),
+  '', '', '', '' -- GoTrue fails on NULL token columns
 from seed_users;
 insert into auth.identities (user_id, provider_id, identity_data, provider, created_at, updated_at)
 select id, id::text, jsonb_build_object('sub', id::text, 'email', email), 'email', now(), now() from seed_users;
